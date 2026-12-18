@@ -1,0 +1,9 @@
+{
+  "name": "ClipSync",
+  "short_name": "ClipSync",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "description": "Two-way iPhone and Windows clipboard sync over Tailscale"
+}

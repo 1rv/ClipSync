@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clipsync"
+version = "1.0.0"
+description = "Private two-way iPhone and Windows clipboard sync over Tailscale"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.9",
+    "Pillow>=10.0",
+    "pywin32>=306",
+]
+
+[project.scripts]
+clipsync = "clipsync.app:main"
+
+[tool.setuptools.packages.find]
+include = ["clipsync*"]
+
+[tool.setuptools.package-data]
+clipsync = ["static/*"]

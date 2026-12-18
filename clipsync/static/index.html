@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>ClipSync</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131926;
+      --surface-2: #1b2333;
+      --border: #263147;
+      --text: #f3f6fc;
+      --muted: #8b98b1;
+      --blue: #3b82f6;
+      --blue-hover: #2563eb;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--blue);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .conn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .dot.live { background: var(--green); }
+    .dot.err { background: var(--red); }
+
+    .primary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      padding: 16px 14px;
+      font-size: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      padding: 16px 14px;
+      font-size: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: #3b4b6b; background: var(--surface-2); }
+
+    .btn-sub {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.78;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:hover { color: var(--text); background: var(--surface-2); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.pc { color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); background: rgba(59, 130, 246, 0.12); }
+    .pill.phone { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); background: var(--green-bg); }
+
+    .latest-text {
+      background: #0d121d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow-y: auto;
+      color: var(--text);
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 18px 8px;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      background: #0d121d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font: inherit;
+      font-size: 15px;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--blue); }
+
+    .compose-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 2px;
+      top: 2px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.18s;
+    }
+    .switch input:checked + .slider { background: var(--blue); border-color: var(--blue); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    .pc-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: #0d121d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .history-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    details summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    details summary::-webkit-details-marker { display: none; }
+
+    .setup-body {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .url-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0d121d;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .url-box code {
+      flex: 1;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+      color: #93c5fd;
+    }
+
+    ol.steps {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(24px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      z-index: 99;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast.ok { border-color: var(--green); }
+    .toast.err { border-color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">📋</div>
+        <span>ClipSync</span>
+      </div>
+      <div class="conn">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">Connecting…</span>
+      </div>
+    </header>
+
+    <div class="primary-grid">
+      <button class="btn-primary" id="btnSendClipboard">
+        <span>Send Clipboard</span>
+        <span class="btn-sub">Phone → PC</span>
+      </button>
+      <button class="btn-secondary" id="btnCopyLatest" disabled>
+        <span>Copy Latest</span>
+        <span class="btn-sub">PC → Phone</span>
+      </button>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Latest Clip</span>
+        <span id="latestMeta"></span>
+      </div>
+      <div id="latestBody" class="empty-state">Nothing synced yet. Press Ctrl+Alt+C on PC or Send from iPhone.</div>
+      <div class="row-actions" id="latestActions" style="display:none;">
+        <button class="btn-sm" id="btnCopyLatestSmall">Copy to This Device</button>
+        <button class="btn-sm" id="btnSendLatestToPc">Put in PC Clipboard</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Quick Paste / Type</span>
+        <span class="pill">Manual Push</span>
+      </div>
+      <textarea id="composeText" placeholder="Paste or type text here to send to your PC clipboard…"></textarea>
+      <div class="compose-bar">
+        <button class="btn-sm btn-ghost" id="btnClearCompose">Clear</button>
+        <button class="btn-sm" style="background:var(--blue);border-color:var(--blue);color:#fff;" id="btnSendCompose">Send to PC</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toggle-row" style="margin-bottom:12px;">
+        <div>
+          <div style="color:var(--text);font-weight:600;">Auto-sync PC clipboard (Ctrl+C)</div>
+          <div style="font-size:12px;">Any text you copy on PC syncs immediately; passwords from password managers are skipped.</div>
+        </div>
+        <label class="switch" aria-label="Auto-sync PC clipboard">
+          <input type="checkbox" id="toggleAutoSyncPc" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div style="color:var(--text);font-weight:600;">Auto-apply phone pushes to PC clipboard</div>
+          <div style="font-size:12px;">When off, press Ctrl+Alt+V on PC to pull manually.</div>
+        </div>
+        <label class="switch" aria-label="Auto-apply phone pushes to PC clipboard">
+          <input type="checkbox" id="toggleAutoApply" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="pc-bar">
+        <button class="btn-sm" id="btnPcPush">Push PC Clipboard (Ctrl+Alt+C)</button>
+        <button class="btn-sm" id="btnPcPull">Pull to PC (Ctrl+Alt+V)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Recent History (<span id="historyCount">0</span>)</span>
+        <button class="btn-sm btn-ghost" id="btnClearHistory" style="display:none;">Clear All</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <div class="empty-state">No recent items.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>
+          <span>iPhone Action Button Setup (30 sec)</span>
+          <span class="pill">Shortcuts</span>
+        </summary>
+        <div class="setup-body">
+          <div><strong>Push endpoint (Phone → PC):</strong></div>
+          <div class="url-box">
+            <code id="pushUrlCode"></code>
+            <button class="btn-sm" id="btnCopyPushUrl">Copy</button>
+          </div>
+          <div><strong>Pull endpoint (PC → Phone):</strong></div>
+          <div class="url-box">
+            <code id="pullUrlCode"></code>
+            <button class="btn-sm" id="btnCopyPullUrl">Copy</button>
+          </div>
+          <div><strong>Option A — 1-press Send to PC (Action Button):</strong></div>
+          <ol class="steps">
+            <li>Open Apple <strong>Shortcuts</strong> → tap <strong>+</strong> → name it <strong>Send to PC</strong>.</li>
+            <li>Add <strong>Get Clipboard</strong>.</li>
+            <li>Add <strong>Get Contents of URL</strong> → paste the Push URL above → tap arrow: Method <strong>POST</strong>, Request Body <strong>File</strong> → select <strong>Clipboard</strong>.</li>
+            <li>Go to iPhone <strong>Settings → Action Button → Shortcut</strong> → pick <strong>Send to PC</strong>.</li>
+          </ol>
+          <div><strong>Option B — Two-way Action Button (Send &amp; Pull):</strong></div>
+          <ol class="steps">
+            <li>Create Shortcut <strong>ClipSync</strong> with <strong>Choose from Menu</strong> (<em>Send to PC</em> / <em>Pull from PC</em>).</li>
+            <li>Under <em>Send to PC</em>: <strong>Get Clipboard</strong> → POST Push URL (Body: File = Clipboard).</li>
+            <li>Under <em>Pull from PC</em>: <strong>Get Contents of URL</strong> (GET Pull URL) → <strong>Copy to Clipboard</strong>.</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      latest: null,
+      history: [],
+      autoApply: true,
+      autoSyncPc: true,
+      tailscaleUrl: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let toastTimer = null;
+
+    function showToast(msg, kind = "ok") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "toast show " + kind;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = "toast"; }, 2200);
+    }
+
+    function fmtTime(iso) {
+      try {
+        const d = new Date(iso);
+        const diff = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+        if (diff < 10) return "just now";
+        if (diff < 60) return diff + "s ago";
+        if (diff < 3600) return Math.floor(diff / 60) + "m ago";
+        if (diff < 86400) return Math.floor(diff / 3600) + "h ago";
+        return d.toLocaleDateString();
+      } catch {
+        return "";
+      }
+    }
+
+    function sourceLabel(src) {
+      if (src === "pc") return "PC";
+      if (src === "phone") return "iPhone";
+      return "Web";
+    }
+
+    function copyTextToDevice(text) {
+      if (!text) return false;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast("Copied to clipboard"),
+          () => fallbackCopy(text)
+        );
+        return true;
+      }
+      return fallbackCopy(text);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch {}
+      document.body.removeChild(ta);
+      showToast(ok ? "Copied to clipboard" : "Copy blocked by browser", ok ? "ok" : "err");
+      return ok;
+    }
+
+    async function pushText(text) {
+      if (!text) {
+        showToast("Nothing to send", "err");
+        return;
+      }
+      const res = await fetch("/api/push", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        body: text
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showToast(data.error || "Send failed", "err");
+        return;
+      }
+      showToast(data.applied_to_pc ? "Sent to PC clipboard" : "Saved to ClipSync");
+    }
+
+    function baseEndpointUrl() {
+      if (state.tailscaleUrl) return state.tailscaleUrl.replace(/\/$/, "");
+      return window.location.origin;
+    }
+
+    function render() {
+      const latest = state.latest;
+      $("btnCopyLatest").disabled = !latest;
+
+      if (latest) {
+        $("latestMeta").innerHTML =
+          `<span class="pill ${latest.source}">${sourceLabel(latest.source)}</span> ` +
+          `<span class="pill">${latest.text.length} chars · ${fmtTime(latest.created_at)}</span>`;
+        $("latestBody").className = "latest-text";
+        $("latestBody").textContent = latest.text;
+        $("latestActions").style.display = "flex";
+      } else {
+        $("latestMeta").innerHTML = "";
+        $("latestBody").className = "empty-state";
+        $("latestBody").textContent = "Nothing synced yet. Press Ctrl+Alt+C on PC or Send from iPhone.";
+        $("latestActions").style.display = "none";
+      }
+
+      $("toggleAutoSyncPc").checked = !!state.autoSyncPc;
+      $("toggleAutoApply").checked = !!state.autoApply;
+
+      const base = baseEndpointUrl();
+      $("pushUrlCode").textContent = `${base}/api/push?source=phone`;
+      $("pullUrlCode").textContent = `${base}/api/pull`;
+
+      const items = state.history || [];
+      $("historyCount").textContent = String(items.length);
+      $("btnClearHistory").style.display = items.length ? "inline-block" : "none";
+
+      const list = $("historyList");
+      if (!items.length) {
+        list.innerHTML = '<div class="empty-state">No recent items.</div>';
+        return;
+      }
+
+      list.innerHTML = "";
+      for (const item of items) {
+        const card = document.createElement("div");
+        card.className = "history-item";
+
+        const meta = document.createElement("div");
+        meta.className = "history-meta";
+        meta.innerHTML = `<span><span class="pill ${item.source}">${sourceLabel(item.source)}</span> ${item.text.length} chars</span><span>${fmtTime(item.created_at)}</span>`;
+
+        const preview = document.createElement("div");
+        preview.className = "history-preview";
+        preview.textContent = item.text;
+
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+        actions.style.marginTop = "0";
+
+        const btnCopy = document.createElement("button");
+        btnCopy.className = "btn-sm";
+        btnCopy.textContent = "Copy";
+        btnCopy.addEventListener("click", () => copyTextToDevice(item.text));
+
+        const btnToPc = document.createElement("button");
+        btnToPc.className = "btn-sm";
+        btnToPc.textContent = "To PC";
+        btnToPc.addEventListener("click", async () => {
+          const r = await fetch("/api/pc/pull", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: item.id })
+          });
+          showToast(r.ok ? "Copied to PC clipboard" : "PC pull failed", r.ok ? "ok" : "err");
+        });
+
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn-sm btn-ghost";
+        btnDel.textContent = "Delete";
+        btnDel.style.marginLeft = "auto";
+        btnDel.addEventListener("click", async () => {
+          await fetch(`/api/history/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+        });
+
+        actions.append(btnCopy, btnToPc, btnDel);
+        card.append(meta, preview, actions);
+        list.append(card);
+      }
+    }
+
+    function applySnapshot(snap) {
+      state.latest = snap.latest || null;
+      state.history = snap.history || [];
+      state.autoApply = snap.settings ? !!snap.settings.auto_apply_to_pc : true;
+      state.autoSyncPc = snap.settings && "auto_sync_pc" in snap.settings ? !!snap.settings.auto_sync_pc : true;
+      if (snap.tailscale_url) state.tailscaleUrl = snap.tailscale_url;
+      render();
+    }
+
+    // Event bindings
+    $("btnSendClipboard").addEventListener("click", async () => {
+      if (navigator.clipboard && navigator.clipboard.readText && window.isSecureContext) {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            await pushText(text);
+            return;
+          }
+          showToast("Clipboard is empty", "err");
+          return;
+        } catch {
+          // iOS Safari may decline readText if user taps dismiss; focus quick paste box
+        }
+      }
+      $("composeText").focus();
+      showToast("Paste into the box below and tap Send", "err");
+    });
+
+    $("btnCopyLatest").addEventListener("click", () => {
+      if (state.latest) copyTextToDevice(state.latest.text);
+    });
+
+    $("btnCopyLatestSmall").addEventListener("click", () => {
+      if (state.latest) copyTextToDevice(state.latest.text);
+    });
+
+    $("btnSendLatestToPc").addEventListener("click", async () => {
+      const r = await fetch("/api/pc/pull", { method: "POST" });
+      showToast(r.ok ? "Copied to PC clipboard" : "Failed to copy to PC", r.ok ? "ok" : "err");
+    });
+
+    $("btnSendCompose").addEventListener("click", async () => {
+      const val = $("composeText").value;
+      await pushText(val);
+      if (val) $("composeText").value = "";
+    });
+
+    $("composeText").addEventListener("keydown", async (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        const val = $("composeText").value;
+        await pushText(val);
+        if (val) $("composeText").value = "";
+      }
+    });
+
+    $("btnClearCompose").addEventListener("click", () => {
+      $("composeText").value = "";
+      $("composeText").focus();
+    });
+
+    $("toggleAutoSyncPc").addEventListener("change", async (e) => {
+      const enabled = e.target.checked;
+      const r = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ auto_sync_pc: enabled })
+      });
+      if (r.ok) {
+        showToast(enabled ? "PC Ctrl+C auto-sync ON" : "PC manual mode (Ctrl+Alt+C to push)");
+      }
+    });
+
+    $("toggleAutoApply").addEventListener("change", async (e) => {
+      const enabled = e.target.checked;
+      const r = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ auto_apply_to_pc: enabled })
+      });
+      if (r.ok) {
+        showToast(enabled ? "Phone pushes go straight to PC" : "Inbox-only mode (Ctrl+Alt+V to pull)");
+      }
+    });
+
+    $("btnPcPush").addEventListener("click", async () => {
+      const r = await fetch("/api/pc/push", { method: "POST" });
+      const d = await r.json();
+      showToast(r.ok ? "Pushed PC clipboard" : (d.error || "PC clipboard empty"), r.ok ? "ok" : "err");
+    });
+
+    $("btnPcPull").addEventListener("click", async () => {
+      const r = await fetch("/api/pc/pull", { method: "POST" });
+      const d = await r.json();
+      showToast(r.ok ? "Pulled to PC clipboard" : (d.error || "Nothing to pull"), r.ok ? "ok" : "err");
+    });
+
+    $("btnClearHistory").addEventListener("click", async () => {
+      await fetch("/api/history", { method: "DELETE" });
+      showToast("History cleared");
+    });
+
+    $("btnCopyPushUrl").addEventListener("click", () => {
+      copyTextToDevice($("pushUrlCode").textContent);
+    });
+
+    $("btnCopyPullUrl").addEventListener("click", () => {
+      copyTextToDevice($("pullUrlCode").textContent);
+    });
+
+    // Initial load + SSE live stream
+    async function loadInitial() {
+      try {
+        const r = await fetch("/api/state");
+        if (r.ok) applySnapshot(await r.json());
+      } catch {}
+    }
+
+    function connectSSE() {
+      const es = new EventSource("/api/events");
+      es.addEventListener("open", () => {
+        $("connDot").className = "dot live";
+        $("connText").textContent = "Live";
+      });
+      es.addEventListener("state", (ev) => {
+        try {
+          applySnapshot(JSON.parse(ev.data));
+          $("connDot").className = "dot live";
+          $("connText").textContent = "Live";
+        } catch {}
+      });
+      es.addEventListener("error", () => {
+        $("connDot").className = "dot err";
+        $("connText").textContent = "Reconnecting…";
+      });
+    }
+
+    loadInitial();
+    connectSSE();
+    setInterval(render, 30000);
+  </script>
+</body>
+</html>
